@@ -3,7 +3,7 @@
     "rehype-raw": "7.0.0",
     "rehype-sanitize": "6.0.0"
   },
-  "packageManager": "npm@11.20.0",
+  "packageManager": "npm@12.2.3",
   "devEngines": {
     "packageManager": {
       "name": "npm",
