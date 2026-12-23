@@ -47,6 +47,11 @@
       "semanticCommitType": "chore",
       "automerge": true,
       "matchUpdateTypes": ["minor", "patch"]
+    },
+    {
+      "description": "Playwright: npm package and CI Docker image must move in lockstep",
+      "groupName": "Playwright",
+      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"]
     }
   ]
 }
