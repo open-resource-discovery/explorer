@@ -71,7 +71,7 @@
     "@leeoniya/ufuzzy": "1.0.19",
     "@open-resource-discovery/ui-components": "0.3.2",
     "@open-resource-discovery/metadata-renderer": "1.1.5",
-    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-router": "1.172.1",
     "clsx": "2.1.1",
     "hono": "4.13.28",
     "lucide-react": "1.96.0",
