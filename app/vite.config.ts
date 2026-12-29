@@ -3,13 +3,21 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "path";
 import { localOrdPlugin } from "./vite-plugins/localOrdPlugin";
-import { layerOrdStylesPlugin } from "./vite-plugins/layerOrdStylesPlugin";
+import { layerVendorCssPlugin } from "./vite-plugins/layerVendorCssPlugin";
 
 export default defineConfig({
   root: resolve(__dirname, "."),
   base: process.env.VITE_BASE ?? "/",
   publicDir: resolve(__dirname, "../public"),
-  plugins: [layerOrdStylesPlugin(), react(), tailwindcss(), localOrdPlugin()],
+  plugins: [
+    // Must run first: @open-resource-discovery/overlay-editor (via
+    // metadata-renderer) side-effect-imports ui-components/styles from JS,
+    // which Vite would emit unlayered, overriding Tailwind utilities.
+    layerVendorCssPlugin(),
+    react(),
+    tailwindcss(),
+    localOrdPlugin(),
+  ],
   server: {
     fs: {
       // Allow serving files from outside the app root (needed when

@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
           node-version-file: ".nvmrc"
@@ -64,8 +64,12 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/npm-pack.json" <<'NODE'
           import { readFileSync } from "node:fs";
 
-          const { exports } = JSON.parse(readFileSync("package.json", "utf8"));
-          const [packed] = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const { name, exports } = JSON.parse(readFileSync("package.json", "utf8"));
+          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const packed = Array.isArray(report) ? report.find((pkg) => pkg.name === name) : report[name];
+          if (!Array.isArray(packed?.files)) {
+            throw new Error("Missing file list in npm pack report");
+          }
           const paths = new Set(packed.files.map(({ path }) => `./${path}`));
           const targets = (entry) =>
             typeof entry === "string" ? [entry] : Object.values(entry ?? {}).flatMap(targets);

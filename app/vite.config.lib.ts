@@ -2,11 +2,13 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "path";
-import { layerOrdStylesPlugin } from "./vite-plugins/layerOrdStylesPlugin";
+import { layerVendorCssPlugin } from "./vite-plugins/layerVendorCssPlugin";
 
 export default defineConfig({
   root: resolve(__dirname, "."),
-  plugins: [layerOrdStylesPlugin(), react(), tailwindcss()],
+  // overlay-editor is bundled (not external) here, so its JS side-effect
+  // import of ui-components/styles must be layered in the lib CSS too.
+  plugins: [layerVendorCssPlugin(), react(), tailwindcss()],
   publicDir: false,
   build: {
     lib: {

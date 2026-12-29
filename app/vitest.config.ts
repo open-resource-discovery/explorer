@@ -13,7 +13,7 @@ export default defineConfig({
     css: false,
     coverage: {
       provider: "v8",
-      include: ["src/**"],
+      include: ["src/**", "vite-plugins/layerVendorCssPlugin.ts"],
       exclude: [
         "src/lib/index.ts",
         "src/lib/status.ts",

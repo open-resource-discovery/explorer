@@ -12,11 +12,11 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "hono": "4.13.20",
-    "undici": "8.13.1"
+    "hono": "4.13.28",
+    "undici": "8.14.1"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "esbuild": "0.28.2",
     "selfsigned": "5.5.0",
     "typescript": "6.0.3"
@@ -25,7 +25,7 @@
     "node": ">=26.13.1",
     "npm": ">=11.11.1"
   },
-  "packageManager": "npm@11.20.0",
+  "packageManager": "npm@12.2.3",
   "devEngines": {
     "packageManager": {
       "name": "npm",

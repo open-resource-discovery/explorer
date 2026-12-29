@@ -24,7 +24,7 @@ Authentication options: none, static bearer token, or mTLS (via local proxy — 
 ## Setup
 
 The Explorer package supports Node.js **24.15.0** or newer and npm **11.11.1** or newer.
-Development and the auth proxy use Node.js **26.13.1 LTS**, pinned in `.nvmrc`. With nvm installed,
+Development and the auth proxy use Node.js **26.15.1 LTS**, pinned in `.nvmrc`. With nvm installed,
 run `nvm install` and `nvm use` before installing dependencies.
 
 ```sh

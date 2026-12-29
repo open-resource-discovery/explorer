@@ -214,11 +214,66 @@ Then audit the full scoped preflight against Tailwind's canonical preflight
 
 ---
 
+## 5. `overlay-editor` side-effect-imports the `ui-components` stylesheet unlayered
+
+**Packages:** `@open-resource-discovery/overlay-editor` (0.2.x, pulled in by
+`metadata-renderer` 1.1.5) and `@open-resource-discovery/metadata-renderer` (1.1.x)
+
+### Problem
+
+The `ui-components` stylesheet carries an `.ord-ui`-scoped preflight:
+
+```css
+.ord-ui :where(button, input, select, optgroup, textarea) {
+  background-color: transparent;
+}
+```
+
+Explorer imports that stylesheet into `@layer components`, so its Tailwind color
+utilities (`@layer utilities`) win. Two copies reach the page outside that layer:
+
+1. `overlay-editor/dist/chunks/card-view-*.js` runs a JS side-effect
+   `import "@open-resource-discovery/ui-components/styles"`. Vite emits a CSS module
+   imported from JS unlayered, in both the dev server and the production bundle. A CSS
+   `@import ... layer()` in `styles.css` cannot reach an import that starts in JS.
+2. `metadata-renderer/dist/index.css` embeds the same `ui-components` stylesheet.
+
+Unlayered CSS outranks every `@layer`, so either copy overrode the utilities and
+flattened the filter pills to a transparent background
+(`e2e/tests/filter-pill-colors.spec.ts`).
+
+### Current workaround
+
+`app/vite-plugins/layerVendorCssPlugin.ts` is an `enforce: "pre"` Vite plugin whose
+`transform` hook wraps `ui-components/dist/ui-components.css` in `@layer components { … }`
+when a JS module imports it. `app/vite.config.ts` and `app/vite.config.lib.ts` register
+it first, because the library build bundles `overlay-editor` as well. A `resolveId`
+redirect does not work: the dependency optimizer resolves the import inside its
+pre-bundle, so `resolveId` never sees it.
+
+For the second copy, `app/src/lib/styles.css` imports `metadata-renderer/styles` into
+`@layer components`:
+
+```css
+@import "@open-resource-discovery/metadata-renderer/styles" layer(components);
+```
+
+### Proper fix
+
+`overlay-editor` should not side-effect-import `ui-components` CSS from JS and should
+leave that import to the host, which knows its layer order. `metadata-renderer` should
+not re-ship `ui-components` CSS (consumers already import it), or should emit its whole
+stylesheet inside a named layer. Once both ship, remove the plugin and the
+`layer(components)` import of `metadata-renderer/styles`.
+
+---
+
 ## Summary: ownership and priority
 
-| #   | Root cause                                      | Owner               | Priority                                                                |
-| --- | ----------------------------------------------- | ------------------- | ----------------------------------------------------------------------- |
-| 1   | `SimpleDialog` ignores `PortalContainerContext` | `ui-components`     | High — affects every portal component                                   |
-| 2   | Vue scoped-style hash mismatch in Scalar build  | `metadata-renderer` | High — silently breaks intended CSS; likely affects multiple components |
-| 3   | `.section-flare` only suppressed in print media | `metadata-renderer` | Medium — visual defect in embedded or modal contexts                    |
-| 4   | Scoped preflight missing `height: auto`         | `explorer`          | Low — narrow impact, easy fix                                           |
+| #   | Root cause                                                      | Owner                                 | Priority                                                                                  |
+| --- | --------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1   | `SimpleDialog` ignores `PortalContainerContext`                 | `ui-components`                       | High — affects every portal component                                                     |
+| 2   | Vue scoped-style hash mismatch in Scalar build                  | `metadata-renderer`                   | High — silently breaks intended CSS; likely affects multiple components                   |
+| 3   | `.section-flare` only suppressed in print media                 | `metadata-renderer`                   | Medium — visual defect in embedded or modal contexts                                      |
+| 4   | Scoped preflight missing `height: auto`                         | `explorer`                            | Low — narrow impact, easy fix                                                             |
+| 5   | Unlayered `ui-components` CSS via JS import and re-shipped copy | `overlay-editor`, `metadata-renderer` | Medium — worked around via a Vite layer plugin and `layer(components)` import in explorer |
