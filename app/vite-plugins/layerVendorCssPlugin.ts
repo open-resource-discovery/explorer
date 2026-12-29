@@ -6,6 +6,7 @@ import type { Plugin } from "vite";
  * Vite emits such CSS unlayered, and unlayered CSS outranks every `@layer`.
  */
 export const VENDOR_CSS_TO_LAYER = [
+  "@open-resource-discovery/metadata-renderer/dist/index.css",
   "@open-resource-discovery/ui-components/dist/ui-components.css",
 ];
 

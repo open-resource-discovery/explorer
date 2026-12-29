@@ -77,6 +77,15 @@ describe("layerVendorCssPlugin", () => {
     });
   });
 
+  it("layers CSS pulled in through the metadata renderer", () => {
+    const id =
+      "/repo/node_modules/@open-resource-discovery/metadata-renderer/dist/index.css";
+    expect(runTransform(id)).toEqual({
+      code: wrapInLayer(CSS, "components"),
+      map: null,
+    });
+  });
+
   it("wraps a query-suffixed id", () => {
     expect(runTransform(`${POSIX_ID}?inline`)?.code).toBe(
       `@layer components {\n${CSS}\n}`,

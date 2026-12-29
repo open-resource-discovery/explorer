@@ -7,7 +7,7 @@
     "docker:pinDigests"
   ],
   "semanticCommits": "enabled",
-  "enabledManagers": ["npm", "github-actions", "dockerfile"],
+  "enabledManagers": ["npm", "github-actions", "nvm", "dockerfile"],
   "branchPrefix": "deps/",
   "timezone": "Europe/Berlin",
   "schedule": ["every weekend"],
@@ -17,14 +17,6 @@
     "enabled": true
   },
   "packageRules": [
-    {
-      "description": "Security patches: bypass weekly schedule, automerge immediately",
-      "schedule": ["at any time"],
-      "automerge": true,
-      "semanticCommitType": "fix",
-      "groupName": "Security patches",
-      "matchJsonata": ["isVulnerabilityAlert = true"]
-    },
     {
       "description": "Major updates: never automerge, require manual review",
       "matchUpdateTypes": ["major"],
@@ -47,6 +39,19 @@
       "semanticCommitType": "chore",
       "automerge": true,
       "matchUpdateTypes": ["minor", "patch"]
+    },
+    {
+      "description": "Keep the compiler within the current typescript-eslint peer range; revisit when that range changes.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "Security patches: allow off-schedule updates with manual review",
+      "matchJsonata": ["isVulnerabilityAlert = true"],
+      "schedule": ["at any time"],
+      "automerge": false,
+      "semanticCommitType": "fix",
+      "groupName": "Security patches"
     }
   ]
 }

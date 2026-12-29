@@ -25,25 +25,24 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: "26.15.1"
+          node-version-file: ".nvmrc"
 
       - name: Install pinned npm for dependency policy
+        if: github.event.action != 'closed'
         run: npm install --global --ignore-scripts npm@11.20.0 --registry=https://registry.npmjs.org/
 
       - name: Build preview
         if: github.event.action != 'closed'
         env:
           VITE_BASE: /pr-preview/explorer/pr-${{ github.event.pull_request.number }}/
-          VITE_PROXY_BASE_URL: https://ord-explorer-auth-proxy.cfapps.sap.hana.ondemand.com
         run: |
           set -euo pipefail
           npm ci --ignore-scripts
           npm run build
 
       - name: PR preview
-        uses: open-resource-discovery/pr-preview-action@245fafc76cbc9b14ca2b6a2b61b9ca64b1d89c98 # main; shared action PR #30
+        uses: open-resource-discovery/pr-preview-action@245fafc76cbc9b14ca2b6a2b61b9ca64b1d89c98 # merged same-repository preview action
         with:
-          fork: false
           target-repo: open-resource-discovery/pr-preview
           pages-base-url: https://open-resource-discovery.github.io/pr-preview
           umbrella-dir: explorer

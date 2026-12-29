@@ -4,10 +4,12 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --outfile=dist/proxy.mjs --external:node:*",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --outfile=dist/proxy.mjs --external:node:* --banner:js=\"import{createRequire as __createRequire}from'node:module';const require=__createRequire(import.meta.url);\"",
     "start": "node dist/proxy.mjs",
     "dev:server": "node --experimental-strip-types dev/mtls-server.ts",
-    "dev:gen-certs": "node --experimental-strip-types dev/gen-certs.ts"
+    "dev:gen-certs": "node --experimental-strip-types dev/gen-certs.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "hono": "4.13.28",
@@ -20,7 +22,8 @@
     "typescript": "6.0.3"
   },
   "engines": {
-    "node": ">=26"
+    "node": ">=26.13.1",
+    "npm": ">=11.11.1"
   },
   "packageManager": "npm@12.2.3",
   "devEngines": {

@@ -44,7 +44,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: "26.15.1"
+          node-version-file: ".nvmrc"
           registry-url: ${{ vars.NPM_REGISTRY }}
 
       - name: Install pinned npm for dependency policy
@@ -54,10 +54,30 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Build
-        run: npm run build
+        run: |
+          npm run build
+          npm run build:lib
 
       - name: Verify package contents
-        run: npm pack --dry-run
+        run: |
+          npm pack --dry-run --json > "$RUNNER_TEMP/npm-pack.json"
+          node --input-type=module - "$RUNNER_TEMP/npm-pack.json" <<'NODE'
+          import { readFileSync } from "node:fs";
+
+          const { name, exports } = JSON.parse(readFileSync("package.json", "utf8"));
+          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const packed = Array.isArray(report) ? report.find((pkg) => pkg.name === name) : report[name];
+          if (!Array.isArray(packed?.files)) {
+            throw new Error("Missing file list in npm pack report");
+          }
+          const paths = new Set(packed.files.map(({ path }) => `./${path}`));
+          const targets = (entry) =>
+            typeof entry === "string" ? [entry] : Object.values(entry ?? {}).flatMap(targets);
+          const missing = [...new Set(targets(exports))].filter((path) => !paths.has(path));
+          if (missing.length) {
+            throw new Error(`Missing package exports: ${missing.join(", ")}`);
+          }
+          NODE
 
       - name: Publish to NPM
         run: npm publish --access public --provenance
@@ -131,6 +151,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: true # Needed by the release/push step
       - name: Create GitHub Release
-        uses: open-resource-discovery/github-release@70fcf9f5444e0e83420754d19850b06f8831236e # main @ 2026-11-14
+        uses: open-resource-discovery/github-release@2d8817b7382966b490d5c78125d97da14ee918bc # verified on github-release main
         with:
           ci-workflows: main.yml

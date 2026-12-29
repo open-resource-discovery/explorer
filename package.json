@@ -15,7 +15,10 @@
       "types": "./dist/lib/index.d.ts",
       "import": "./dist/lib/index.mjs"
     },
-    "./components/styles": "./dist/lib/index.css"
+    "./components/styles": {
+      "types": "./dist/lib/styles.d.ts",
+      "default": "./dist/lib/index.css"
+    }
   },
   "homepage": "https://github.com/open-resource-discovery/explorer",
   "repository": {
@@ -65,7 +68,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
-    "prepare": "husky"
+    "prepare": "husky",
+    "setup:hooks": "husky"
   },
   "dependencies": {
     "@leeoniya/ufuzzy": "1.0.19",
